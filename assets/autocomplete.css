@@ -1,0 +1,43 @@
+/* Search autocomplete and [bccohp_search_box]. Colours follow the BCCOHP search page. */
+.bccohp-ac-visually-hidden {
+	position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.bccohp-ac {
+	position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 100000;
+	min-width: min(420px, 92vw); max-height: 70vh; overflow: auto;
+	background: #fff; color: #1f2a37; text-align: left;
+	border: 1px solid #dfe3ea; border-radius: 10px; box-shadow: 0 12px 32px rgba(20, 30, 50, .16);
+	padding: 6px; font-size: 15px; line-height: 1.35;
+}
+.bccohp-ac[hidden] { display: none !important; }
+.bccohp-ac .bccohp-ac-option {
+	display: flex; align-items: baseline; gap: 10px; padding: 9px 10px; border-radius: 7px;
+	color: #1f2a37 !important; text-decoration: none !important; cursor: pointer;
+}
+.bccohp-ac .bccohp-ac-option[aria-selected="true"] { background: #e7ebf3; }
+.bccohp-ac .bccohp-ac-option:focus-visible { outline: 2px solid #4a5f8a; outline-offset: -2px; }
+.bccohp-ac-type {
+	flex: none; min-width: 64px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+	color: #4a5f8a;
+}
+.bccohp-ac-type--pdf { color: #8a5a14; }
+.bccohp-ac-type--news { color: #357a80; }
+.bccohp-ac-type--notice { color: #7a3c6c; }
+.bccohp-ac-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bccohp-ac mark { background: #fff1b8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.bccohp-ac .bccohp-ac-all { border-top: 1px solid #dfe3ea; border-radius: 0 0 7px 7px; margin-top: 4px; padding-top: 11px; color: #4a5f8a !important; font-weight: 600; }
+.bccohp-ac-empty { padding: 10px; color: #5a6474; }
+.bccohp-ac-heading { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5a6474; }
+.bccohp-ac .bccohp-ac-popular { color: #4a5f8a !important; }
+
+/* [bccohp_search_box] */
+.bccohp-search-box { position: relative; display: flex; align-items: center; max-width: 520px; }
+.bccohp-search-box .bccohp-search-box-input {
+	width: 100%; font: inherit; padding: 10px 44px 10px 14px; border: 1px solid #c9d0db; border-radius: 8px; background: #fff; color: #1f2a37;
+}
+.bccohp-search-box .bccohp-search-box-input:focus { outline: none; border-color: #4a5f8a; box-shadow: 0 0 0 3px #e7ebf3; }
+.bccohp-search-box .bccohp-search-box-submit {
+	position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #4a5f8a; padding: 6px; cursor: pointer; line-height: 0;
+}

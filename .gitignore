@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build and packaging output
+*.zip
+*.tar.gz
+node_modules/
+
+# Never commit site settings or keys (they belong in wp-config.php)
+.env
+*.local.php
