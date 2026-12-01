@@ -11,6 +11,7 @@ class BCCOHP_Search_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'wp_ajax_bccohp_search_rebuild', array( __CLASS__, 'ajax_rebuild' ) );
+		add_action( 'wp_ajax_bccohp_search_status', array( __CLASS__, 'ajax_status' ) );
 		add_action( 'wp_ajax_bccohp_search_find_posts', array( __CLASS__, 'ajax_find_posts' ) );
 		add_action( 'admin_post_bccohp_search_save_tuning', array( __CLASS__, 'save_tuning' ) );
 		add_action( 'admin_post_bccohp_search_import_searchwp', array( __CLASS__, 'import_searchwp' ) );
@@ -31,8 +32,13 @@ class BCCOHP_Search_Admin {
 		return $links;
 	}
 
-	/** Label => HTML value rows describing the current state. */
-	public static function status_rows() {
+	/**
+	 * Label => HTML value rows describing the current state.
+	 *
+	 * @param bool $check_server False skips the calls to Typesense, so the page can draw straight away
+	 *                           and fill in the server rows afterwards.
+	 */
+	public static function status_rows( $check_server = true ) {
 		$rows = array();
 		if ( ! bccohp_search_is_configured() ) {
 			$rows['Configuration'] = '<strong>Missing.</strong> Add BCCOHP_TS_ADMIN_KEY (and host/port if not localhost:8108) to wp-config.php.';
@@ -43,10 +49,15 @@ class BCCOHP_Search_Admin {
 			? '<strong style="color:#1a7f37">Live</strong> — everyone uses the new search; site searches (?s=) go to the search page'
 			: '<strong style="color:#996800">Preview</strong> — only logged-in staff see the new search; visitors still use the current site search';
 
-		$client = BCCOHP_Search_Client::admin();
 		$server = sprintf( '%s://%s:%d', bccohp_search_config( 'protocol' ), bccohp_search_config( 'host' ), bccohp_search_config( 'port' ) );
-		$health = $client->health();
+		if ( ! $check_server ) {
+			$rows['Typesense server'] = esc_html( $server ) . ' — <span class="bccohp-checking">checking…</span>';
+			$rows['Index']            = '<span class="bccohp-checking">checking…</span>';
+		}
+		$client = BCCOHP_Search_Client::admin();
+		$health = $check_server ? $client->health() : null;
 		$ok     = is_array( $health ) && ! empty( $health['ok'] );
+		if ( $check_server ) {
 		$rows['Typesense server'] = esc_html( $server ) . ' — ' . ( $ok ? '<span style="color:#1a7f37">connected</span>' : '<span style="color:#b32d2e">not reachable' . ( is_wp_error( $health ) ? ': ' . esc_html( $health->get_error_message() ) : '' ) . '</span>' );
 
 		$alias  = BCCOHP_Search_Indexer::alias();
@@ -56,6 +67,7 @@ class BCCOHP_Search_Admin {
 			$rows['Index'] = esc_html( $alias ) . ' → ' . esc_html( $target['collection_name'] ) . ( is_array( $info ) ? ' (' . number_format_i18n( (int) $info['num_documents'] ) . ' documents)' : '' );
 		} else {
 			$rows['Index'] = $ok ? 'Not built yet. Run a rebuild.' : '—';
+		}
 		}
 
 		$last = get_option( 'bccohp_search_last_rebuild' );
@@ -85,6 +97,22 @@ class BCCOHP_Search_Admin {
 		$rows['Search page'] = $page ? '<a href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html( get_the_title( $page ) ) . '</a> — site searches (?s=) are sent here' : 'Not found. Add the [bccohp_search] shortcode to a page.';
 
 		return $rows;
+	}
+
+	private static function status_rows_html( $rows ) {
+		$html = '';
+		foreach ( $rows as $label => $value ) {
+			$html .= '<tr><th style="width:200px">' . esc_html( $label ) . '</th><td>' . wp_kses_post( $value ) . '</td></tr>';
+		}
+		return $html;
+	}
+
+	/** Fills in the status table after the page has loaded. */
+	public static function ajax_status() {
+		if ( ! current_user_can( 'manage_options' ) || ! check_ajax_referer( 'bccohp_search_rebuild', '_wpnonce', false ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		wp_send_json_success( array( 'html' => self::status_rows_html( self::status_rows( true ) ) ) );
 	}
 
 	public static function page() {
@@ -122,12 +150,29 @@ class BCCOHP_Search_Admin {
 		<div>
 			<p>Pages, News posts, Public Notifications and PDFs in the Media Library are indexed in Typesense. Changes sync automatically when content is saved.</p>
 			<table class="widefat striped" style="max-width:900px">
-				<tbody>
-				<?php foreach ( self::status_rows() as $label => $value ) : ?>
-					<tr><th style="width:200px"><?php echo esc_html( $label ); ?></th><td><?php echo wp_kses_post( $value ); ?></td></tr>
-				<?php endforeach; ?>
+				<tbody id="bccohp-status-rows">
+				<?php echo self::status_rows_html( self::status_rows( false ) ); // phpcs:ignore -- built from escaped values ?>
 				</tbody>
 			</table>
+			<script>
+			( function () {
+				var body = new FormData();
+				body.append( 'action', 'bccohp_search_status' );
+				body.append( '_wpnonce', <?php echo wp_json_encode( $nonce ); ?> );
+				function failed( why ) {
+					document.querySelectorAll( '#bccohp-status-rows .bccohp-checking' ).forEach( function ( el ) {
+						el.style.color = '#b32d2e';
+						el.textContent = 'couldn’t check (' + why + ')';
+					} );
+				}
+				fetch( ajaxurl, { method: 'POST', body: body, credentials: 'same-origin' } )
+					.then( function ( r ) { return r.ok ? r.json() : Promise.reject( 'server error ' + r.status ); } )
+					.then( function ( r ) {
+						if ( r && r.success ) { document.getElementById( 'bccohp-status-rows' ).innerHTML = r.data.html; } else { failed( 'not allowed' ); }
+					} )
+					.catch( function ( e ) { failed( typeof e === 'string' ? e : 'the request to this site failed' ); } );
+			} )();
+			</script>
 
 			<?php if ( bccohp_search_is_configured() ) : ?>
 			<h2><?php echo bccohp_search_is_live() ? 'Live' : 'Preview mode'; ?></h2>
