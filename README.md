@@ -94,8 +94,9 @@ It opens from any of these:
 
 - `[bccohp_search_button label="Search"]` (add `icon_only="1"` for just the magnifier). It inherits the header's
   colour and font.
-- Any link whose URL is `#search`, e.g. an Elementor button or menu item. This is the easiest swap for the
-  existing header "Search" link.
+- Any link whose URL is `#search` or `#toggle-my-content` (the header's existing search-drawer link). Staff get
+  the panel; visitors in Preview don't load the plugin's script, so the same link still opens the old drawer.
+  Change the list with the `bccohp_search_open_links` filter.
 - Any element with the class `bccohp-search-open` or the attribute `data-bccohp-search`.
 - The `/` key, or Ctrl/Cmd+K. Turn these off with `add_filter( 'bccohp_search_shortcut', '__return_false' );`
 - From JavaScript: `window.bccohpSearch.open()`.
@@ -103,7 +104,8 @@ It opens from any of these:
 In Preview mode, visitors get a plain link to the search page and the shortcuts do nothing.
 
 **Dropdown on existing search boxes.** Every other search box on the site (`input[name="s"]`, and
-`[bccohp_search_box placeholder="Search"]`) gets the same suggestions in a dropdown under the box.
+`[bccohp_search_box placeholder="Search"]`) gets the same suggestions in a dropdown under the box. In Preview,
+`[bccohp_search_box]` submits to the current WordPress/SearchWP search for visitors.
 
 Both follow the WAI-ARIA combobox pattern: arrow keys move through suggestions, Enter opens one, Esc closes.
 Without JavaScript the forms still submit to the search page.

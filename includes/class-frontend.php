@@ -153,6 +153,9 @@ class BCCOHP_Search_Frontend {
 					'popularLimit' => 5,
 					'placeholder'  => 'Search the site, PDFs and notices',
 					'shortcut'     => (bool) apply_filters( 'bccohp_search_shortcut', true ),
+					// Links that open the search panel for people who see the new search. The header's
+					// existing drawer link (#toggle-my-content) is included so visitors keep the old drawer.
+					'openLinks'    => array_values( (array) apply_filters( 'bccohp_search_open_links', array( '#search', '#toggle-my-content' ) ) ),
 				)
 			)
 		);
@@ -162,12 +165,13 @@ class BCCOHP_Search_Frontend {
 	public static function search_box( $atts ) {
 		$atts = shortcode_atts( array( 'placeholder' => 'Search' ), $atts, 'bccohp_search_box' );
 		$page = self::search_page_id();
+		$new  = $page && bccohp_search_visible(); // Visitors in Preview get the current WordPress/SearchWP search.
 		$id   = 'bccohp-box-' . wp_rand( 1000, 99999 );
 		ob_start();
 		?>
-		<form class="bccohp-search-box" role="search" method="get" action="<?php echo esc_url( $page ? get_permalink( $page ) : home_url( '/' ) ); ?>">
+		<form class="bccohp-search-box" role="search" method="get" action="<?php echo esc_url( $new ? get_permalink( $page ) : home_url( '/' ) ); ?>">
 			<label class="bccohp-ac-visually-hidden" for="<?php echo esc_attr( $id ); ?>">Search this site</label>
-			<input type="search" id="<?php echo esc_attr( $id ); ?>" name="<?php echo $page ? 'q' : 's'; ?>" class="bccohp-search-box-input" placeholder="<?php echo esc_attr( $atts['placeholder'] ); ?>" autocomplete="off">
+			<input type="search" id="<?php echo esc_attr( $id ); ?>" name="<?php echo $new ? 'q' : 's'; ?>" class="bccohp-search-box-input" placeholder="<?php echo esc_attr( $atts['placeholder'] ); ?>" autocomplete="off">
 			<button type="submit" class="bccohp-search-box-submit"><span class="bccohp-ac-visually-hidden">Search</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg></button>
 		</form>
 		<?php

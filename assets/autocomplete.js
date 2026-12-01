@@ -2,7 +2,8 @@
  * BCCOHP search: instant results in two places.
  *
  * 1. A self-contained search panel (full-screen on phones), drawn entirely by this script. It opens from
- *    [bccohp_search_button], any element with data-bccohp-search, any link to "#search", or the "/" key
+ *    [bccohp_search_button], any element with data-bccohp-search, any link to "#search"
+ *    (or the other anchors in cfg.openLinks), or the "/" key
  *    (Ctrl/Cmd+K too). It doesn't depend on the theme's own search toggle.
  * 2. A dropdown under existing search boxes (name="s" forms and [bccohp_search_box]).
  *
@@ -304,9 +305,17 @@
 		if (opener && opener.focus) { opener.focus(); }
 	}
 
-	// Open from the plugin's button, data-bccohp-search elements, or links to #search.
+	// Open from the plugin's button, data-bccohp-search elements, or links to #search (and any other
+	// anchors listed in cfg.openLinks, e.g. the header's existing search-drawer link). Runs in the capture
+	// phase so the theme's own handler for that link doesn't also fire.
+	var OPEN_SELECTOR = ['[data-bccohp-search]', '.bccohp-search-open'].concat(
+		(cfg.openLinks || ['#search']).reduce(function (all, h) {
+			h = String(h).replace(/"/g, '');
+			return all.concat(['a[href="' + h + '"]', 'a[href$="/' + h + '"]']);
+		}, [])
+	).join(', ');
 	document.addEventListener('click', function (e) {
-		var t = e.target.closest('[data-bccohp-search], .bccohp-search-open, a[href="#search"], a[href$="/#search"]');
+		var t = e.target.closest(OPEN_SELECTOR);
 		if (!t || e.target.closest('.bccohp-sp')) { return; }
 		e.preventDefault();
 		e.stopImmediatePropagation();
