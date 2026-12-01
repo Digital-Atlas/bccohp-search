@@ -195,13 +195,26 @@
 	var conn = window.instantsearch.connectors;
 	var debounce;
 
+	// Filter options keep a fixed order: the order each option is first seen in (most results first).
+	// Ticking an option, or filtering by another list, updates the counts without moving anything.
+	function stableOrder() {
+		var rank = {}, next = 0;
+		return function (items) {
+			items.forEach(function (i) {
+				if (!Object.prototype.hasOwnProperty.call(rank, i.value)) { rank[i.value] = next++; }
+			});
+			return items.slice().sort(function (a, b) { return rank[a.value] - rank[b.value]; });
+		};
+	}
+
 	function facet(container, attribute, limit) {
 		return w.panel({
 			hidden: function (o) { return !o.items || o.items.length === 0; }
 		})(w.refinementList)({
 			container: container,
 			attribute: attribute,
-			sortBy: ['count:desc', 'name:asc'], // Ticked items stay where they are (shown in bold).
+			sortBy: ['count:desc', 'name:asc'],
+			transformItems: stableOrder(),
 			limit: limit || 10,
 			showMore: true,
 			showMoreLimit: 30,
