@@ -25,7 +25,7 @@
 .bccohp-ac-note { padding: 12px; font-size: 15px; color: var(--bsa-muted); }
 a.bccohp-ac-row {
 	display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px;
-	color: var(--bsa-ink) !important; text-decoration: none !important; cursor: pointer; font-size: 16px; line-height: 1.35;
+	color: var(--bsa-ink) !important; text-decoration: none !important; cursor: pointer; font-size: 16px; line-height: 1.45;
 }
 a.bccohp-ac-row[aria-selected="true"] { background: var(--bsa-hover); }
 a.bccohp-ac-row:focus-visible { outline: 2px solid var(--bsa-slate); outline-offset: -2px; }
@@ -41,8 +41,8 @@ a.bccohp-ac-row:focus-visible { outline: 2px solid var(--bsa-slate); outline-off
 .bccohp-ac-text {
 	flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.bccohp-ac-title { font-weight: 700; }
-.bccohp-ac-sep, .bccohp-ac-snippet { color: var(--bsa-muted); }
+.bccohp-ac-title { font-weight: 600; font-size: 16px; }
+.bccohp-ac-sep, .bccohp-ac-snippet { color: var(--bsa-ink); font-weight: var(--e-global-typography-text-font-weight, 400); font-size: 16px; }
 .bccohp-ac-term { font-weight: 400; }
 .bccohp-ac-row--query .bccohp-ac-term mark { background: none; font-weight: 700; }
 .bccohp-ac-row--query:first-child .bccohp-ac-term { font-weight: 700; }

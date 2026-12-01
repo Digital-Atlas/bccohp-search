@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       BCCOHP Site Search (Typesense)
  * Description:       Indexes Pages, News posts, Public Notifications and PDFs into a self-hosted Typesense server and provides the site search page. Replaces SearchWP and FacetWP.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Digital Atlas
@@ -26,7 +26,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BCCOHP_SEARCH_VERSION', '1.1.0' );
+define( 'BCCOHP_SEARCH_VERSION', '1.1.1' );
 define( 'BCCOHP_SEARCH_FILE', __FILE__ );
 define( 'BCCOHP_SEARCH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BCCOHP_SEARCH_URL', plugin_dir_url( __FILE__ ) );
