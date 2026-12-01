@@ -98,8 +98,8 @@ Turn autocomplete off with `add_filter( 'bccohp_search_autocomplete', '__return_
 
 ## Search page start screen
 
-Before anyone types, the search page shows **Popular searches** (buttons, chosen by staff) and the five most
-recently added items. With a filter but no search term, results are listed newest first and Sort offers Newest/Oldest
+Before anyone types, the search page shows a short prompt ("Type a keyword in the search box above…") and
+**Popular searches** (buttons, chosen by staff). Change the prompt with `[bccohp_search intro="…"]` (empty hides it). With a filter but no search term, results are listed newest first and Sort offers Newest/Oldest
 ("Best match" appears once there's a search term). The empty header search box shows the same
 popular searches.
 

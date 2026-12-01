@@ -175,12 +175,7 @@
 }
 #bccohp-search .bs-popular-btn:hover { border-color: var(--bs-slate); background: #fff; }
 #bccohp-search .bs-popular-btn:focus-visible { outline: 3px solid var(--bs-slate); outline-offset: 2px; }
-.bs-recent { list-style: none; margin: 0; padding: 0; }
-.bs-recent li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--bs-line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.bs-recent .bs-badge { margin: 0; }
-#bccohp-search .bs-recent a { color: var(--bs-slate); text-decoration: none; font-weight: 600; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
-#bccohp-search .bs-recent a:hover { text-decoration: underline; }
-.bs-recent-date { font-size: .85rem; color: var(--bs-muted); }
+#bccohp-search .bs-start-intro { margin: 0; font-size: 1.05rem; color: var(--bs-muted); max-width: 60ch; }
 
 /* Preview banner (staff only, before go-live) */
 #bccohp-search .bs-preview {

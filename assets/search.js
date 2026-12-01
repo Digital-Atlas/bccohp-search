@@ -304,7 +304,6 @@
 	/* ---------- start state: before a search term or filter ---------- */
 
 	var startEl = document.getElementById('bs-start');
-	var recentLoaded = false;
 
 	function isRefined(state) {
 		var groups = [state.disjunctiveFacetsRefinements, state.facetsRefinements, state.hierarchicalFacetsRefinements];
@@ -320,29 +319,6 @@
 		document.getElementById('bs-popular').innerHTML = list.map(function (term) {
 			return '<li><button type="button" class="bs-popular-btn" data-term="' + esc(term) + '">' + esc(term) + '</button></li>';
 		}).join('');
-	}
-
-	// Five newest items, fetched once.
-	function loadRecent() {
-		if (recentLoaded) { return; }
-		recentLoaded = true;
-		var url = cfg.protocol + '://' + cfg.host + ':' + Number(cfg.port) + '/multi_search?x-typesense-api-key=' + encodeURIComponent(cfg.key);
-		var body = { searches: [{ collection: C, q: '*', sort_by: 'date:desc', per_page: 5, include_fields: 'title,url,post_type,content_type,date_label' }] };
-		fetch(url, { method: 'POST', body: JSON.stringify(body) })
-			.then(function (r) { return r.json(); })
-			.then(function (r) {
-				var hits = (r.results && r.results[0] && r.results[0].hits) || [];
-				if (!hits.length) { return; }
-				document.getElementById('bs-recent').innerHTML = hits.map(function (h) {
-					var d = h.document, isPdf = d.post_type === 'pdf';
-					return '<li><span class="bs-badge bs-badge--' + typeClass(d) + '">' + esc(d.content_type) + '</span> ' +
-						'<a href="' + esc(safeUrl(d.url)) + '"' + (isPdf ? ' target="_blank" rel="noopener"' : '') + '>' + esc(d.title) +
-						(isPdf ? '<span class="bs-visually-hidden"> (PDF, opens in a new tab)</span>' : '') + '</a>' +
-						(d.date_label ? ' <span class="bs-recent-date">' + esc(d.date_label) + '</span>' : '') + '</li>';
-				}).join('');
-				document.getElementById('bs-recent-wrap').hidden = false;
-			})
-			.catch(function () { /* optional block */ });
 	}
 
 	startEl.addEventListener('click', function (e) {
@@ -369,7 +345,6 @@
 		root.classList.toggle('is-start', start);
 		root.classList.toggle('is-browsing', !hasQuery && !start);
 		startEl.hidden = !start;
-		if (start) { loadRecent(); }
 	});
 
 	// Preview: "Compare with current search" opens the same search in SearchWP / WordPress.

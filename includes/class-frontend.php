@@ -149,6 +149,7 @@ class BCCOHP_Search_Frontend {
 			array(
 				'per_page' => 12,
 				'placeholder' => 'Search the site, PDFs and notices',
+				'intro'       => 'Type a keyword in the search box above to see results from across the site, including pages, news, PDFs and public notifications.',
 			),
 			$atts,
 			self::SHORTCODE
@@ -222,13 +223,12 @@ class BCCOHP_Search_Frontend {
 				</aside>
 				<div class="bs-results">
 					<div class="bs-start" id="bs-start" hidden>
+						<?php if ( '' !== trim( (string) $atts['intro'] ) ) : ?>
+						<p class="bs-start-intro"><?php echo esc_html( $atts['intro'] ); ?></p>
+						<?php endif; ?>
 						<section class="bs-start-block" id="bs-popular-wrap">
 							<h2 class="bs-start-title">Popular searches</h2>
 							<ul class="bs-popular" id="bs-popular"></ul>
-						</section>
-						<section class="bs-start-block" id="bs-recent-wrap" hidden>
-							<h2 class="bs-start-title">Recently added</h2>
-							<ol class="bs-recent" id="bs-recent"></ol>
 						</section>
 					</div>
 					<div class="bs-toolbar">
