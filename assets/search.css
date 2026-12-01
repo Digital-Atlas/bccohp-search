@@ -98,7 +98,23 @@
 #bccohp-search .ais-CurrentRefinements-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: .85rem; }
 #bccohp-search .ais-CurrentRefinements-label { color: var(--bs-muted); }
 #bccohp-search .ais-CurrentRefinements-category { display: inline-flex; align-items: center; gap: 6px; background: var(--bs-slate-soft); color: var(--bs-slate); border-radius: 99px; padding: 3px 4px 3px 10px; font-weight: 600; }
-#bccohp-search .ais-CurrentRefinements-delete { border: 0; background: rgba(255,255,255,.7); color: inherit; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; line-height: 1; font-size: .9rem; }
+/* Remove (x) button: the X is drawn with CSS so it stays centred whatever font/padding the theme gives buttons.
+   The button keeps its text for screen readers; it's only hidden visually with font-size: 0. */
+#bccohp-search .ais-CurrentRefinements-delete {
+	position: relative; display: inline-block; flex: none; box-sizing: border-box;
+	width: 20px; height: 20px; min-width: 0; min-height: 0; margin: 0; padding: 0 !important;
+	border: 0 !important; border-radius: 50% !important; box-shadow: none !important;
+	background: rgba(255,255,255,.75) !important; color: var(--bs-slate) !important;
+	font-size: 0 !important; line-height: 0 !important; letter-spacing: 0; text-indent: 0; cursor: pointer;
+}
+#bccohp-search .ais-CurrentRefinements-delete::before,
+#bccohp-search .ais-CurrentRefinements-delete::after {
+	content: ""; position: absolute; top: 50%; left: 50%; width: 10px; height: 2px; border-radius: 1px; background: currentColor;
+}
+#bccohp-search .ais-CurrentRefinements-delete::before { transform: translate(-50%, -50%) rotate(45deg); }
+#bccohp-search .ais-CurrentRefinements-delete::after { transform: translate(-50%, -50%) rotate(-45deg); }
+#bccohp-search .ais-CurrentRefinements-delete:hover { background: #fff !important; }
+#bccohp-search .ais-CurrentRefinements-delete:focus-visible { outline: 2px solid var(--bs-slate); outline-offset: 2px; }
 
 /* Results */
 .bs-hit-list { list-style: none; margin: 0; padding: 0; }
