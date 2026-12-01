@@ -82,19 +82,33 @@ Saving, trashing, deleting, re-tagging or replacing a file updates Typesense at 
 If Typesense is unreachable, the item is retried every 15 minutes (WP-Cron). A full rebuild builds a new
 collection and switches the `bccohp_content` alias, so search keeps working while it runs.
 
-## Autocomplete and the header search box
+## Search panel, autocomplete and the header search
 
-Every search box on the site (`input[name="s"]`, including the SearchWP form in the header) gets instant
-results as you type. Enter or "See all results" goes to the full search page.
+**Search panel.** The plugin draws its own search panel (a dialog, full screen on phones), so it doesn't depend
+on the theme's or Elementor's search toggle. When it opens with an empty box it shows the first 5 popular
+searches. As you type it shows the typed keyword first (Enter goes to the full results page), then any popular
+searches that complete it, then the best-matching results with an icon for the type (page, news, PDF, public
+notification), the title in bold and a one-line excerpt. "See all N results" goes to the full search page.
 
-The header's search panel currently uses a SearchWP form widget, which disappears when SearchWP is deactivated.
-Replace it with a Shortcode widget containing:
+It opens from any of these:
 
-```
-[bccohp_search_box placeholder="Search"]
-```
+- `[bccohp_search_button label="Search"]` (add `icon_only="1"` for just the magnifier). It inherits the header's
+  colour and font.
+- Any link whose URL is `#search`, e.g. an Elementor button or menu item. This is the easiest swap for the
+  existing header "Search" link.
+- Any element with the class `bccohp-search-open` or the attribute `data-bccohp-search`.
+- The `/` key, or Ctrl/Cmd+K. Turn these off with `add_filter( 'bccohp_search_shortcut', '__return_false' );`
+- From JavaScript: `window.bccohpSearch.open()`.
 
-Turn autocomplete off with `add_filter( 'bccohp_search_autocomplete', '__return_false' );`
+In Preview mode, visitors get a plain link to the search page and the shortcuts do nothing.
+
+**Dropdown on existing search boxes.** Every other search box on the site (`input[name="s"]`, and
+`[bccohp_search_box placeholder="Search"]`) gets the same suggestions in a dropdown under the box.
+
+Both follow the WAI-ARIA combobox pattern: arrow keys move through suggestions, Enter opens one, Esc closes.
+Without JavaScript the forms still submit to the search page.
+
+Turn all of it off with `add_filter( 'bccohp_search_autocomplete', '__return_false' );`
 
 ## Search page start screen
 

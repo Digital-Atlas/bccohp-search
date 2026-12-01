@@ -14,9 +14,12 @@ class BCCOHP_Search_Frontend {
 	public static function init() {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
 		add_shortcode( 'bccohp_search_box', array( __CLASS__, 'search_box' ) );
+		add_shortcode( 'bccohp_search_button', array( __CLASS__, 'search_button' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_autocomplete' ), 20 );
 		add_filter( 'wp_robots', array( __CLASS__, 'noindex_preview_page' ) );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+		add_filter( 'hello_elementor_page_title', array( __CLASS__, 'hide_theme_title' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_core_search' ), 1 );
 	}
 
@@ -97,6 +100,24 @@ class BCCOHP_Search_Frontend {
 		wp_register_style( 'bccohp-autocomplete', $url . 'autocomplete.css', array(), $ver );
 	}
 
+	/** True on the page that holds the [bccohp_search] shortcode. */
+	public static function is_search_page() {
+		return is_page() && (int) get_queried_object_id() === self::search_page_id();
+	}
+
+	/** Lets the stylesheet line the search page up with the site's Elementor pages. */
+	public static function body_class( $classes ) {
+		if ( self::is_search_page() ) {
+			$classes[] = 'bccohp-search-page';
+		}
+		return $classes;
+	}
+
+	/** The search page prints its own heading (styled like other pages), so hide the theme's. */
+	public static function hide_theme_title( $show ) {
+		return self::is_search_page() && bccohp_search_visible() ? false : $show;
+	}
+
 	/** Browser-side connection settings shared by the search page and autocomplete. */
 	public static function client_config() {
 		$page = self::search_page_id();
@@ -125,7 +146,16 @@ class BCCOHP_Search_Frontend {
 		}
 		wp_enqueue_style( 'bccohp-autocomplete' );
 		wp_enqueue_script( 'bccohp-autocomplete' );
-		wp_localize_script( 'bccohp-autocomplete', 'BCCOHP_AC', array_merge( self::client_config(), array( 'limit' => 6 ) ) );
+		wp_localize_script( 'bccohp-autocomplete', 'BCCOHP_AC', array_merge(
+				self::client_config(),
+				array(
+					'limit'        => 6,
+					'popularLimit' => 5,
+					'placeholder'  => 'Search the site, PDFs and notices',
+					'shortcut'     => (bool) apply_filters( 'bccohp_search_shortcut', true ),
+				)
+			)
+		);
 	}
 
 	/** [bccohp_search_box placeholder="…"]: a plain search form for headers/menus that submits to the search page. */
@@ -144,12 +174,34 @@ class BCCOHP_Search_Frontend {
 		return ob_get_clean();
 	}
 
+	/**
+	 * [bccohp_search_button label="Search"]: opens the plugin's own search panel. Any link to "#search",
+	 * or any element with data-bccohp-search or class "bccohp-search-open", opens it too.
+	 * Without JavaScript (or for visitors during Preview) it's a plain link to the search page.
+	 */
+	public static function search_button( $atts ) {
+		$atts = shortcode_atts( array( 'label' => 'Search', 'icon_only' => '' ), $atts, 'bccohp_search_button' );
+		$page = self::search_page_id();
+		$href = $page ? get_permalink( $page ) : home_url( '/?s=' );
+		$live = bccohp_search_visible() && '' !== (string) bccohp_search_config( 'search_key' );
+		$icon = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+		$text = '' !== $atts['icon_only'] ? '<span class="bccohp-ac-visually-hidden">' . esc_html( $atts['label'] ) . '</span>' : '<span class="bccohp-search-button-label">' . esc_html( $atts['label'] ) . '</span>';
+		return sprintf(
+			'<a class="bccohp-search-button" href="%s"%s>%s%s</a>',
+			esc_url( $href ),
+			$live ? ' data-bccohp-search aria-haspopup="dialog"' : '',
+			$icon,
+			$text
+		);
+	}
+
 	public static function shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
 				'per_page' => 12,
 				'placeholder' => 'Search the site, PDFs and notices',
 				'intro'       => 'Type a keyword in the search box above to see results from across the site, including pages, news, PDFs and public notifications.',
+				'title'       => null, // Defaults to the page's title; title="" hides the heading.
 			),
 			$atts,
 			self::SHORTCODE
@@ -188,7 +240,13 @@ class BCCOHP_Search_Frontend {
 
 		ob_start();
 		?>
+		<?php
+		$heading = null === $atts['title'] ? get_the_title() : (string) $atts['title'];
+		?>
 		<div class="bccohp-search" id="bccohp-search">
+			<?php if ( '' !== trim( $heading ) ) : ?>
+			<h1 class="bs-page-title"><?php echo esc_html( $heading ); ?></h1>
+			<?php endif; ?>
 			<?php if ( ! bccohp_search_is_live() ) : ?>
 			<div class="bs-preview" role="note">
 				<strong>Preview.</strong> Only logged-in staff can see this search; visitors still use the current site search.
