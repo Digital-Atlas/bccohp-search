@@ -201,7 +201,7 @@
 		})(w.refinementList)({
 			container: container,
 			attribute: attribute,
-			sortBy: ['isRefined', 'count:desc', 'name:asc'],
+			sortBy: ['count:desc', 'name:asc'], // Ticked items stay where they are (shown in bold).
 			limit: limit || 10,
 			showMore: true,
 			showMoreLimit: 30,
