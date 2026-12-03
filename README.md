@@ -150,3 +150,29 @@ wp bccohp-search new-search-key
 `bccohp_search_excluded_ids`, `bccohp_search_synonyms`, `bccohp_search_type_labels`,
 `bccohp_search_page_id`, `bccohp_search_redirect_core_search`, `bccohp_search_autocomplete`,
 `bccohp_search_show_profession_filter`.
+
+## Updates and releases
+
+Sites update from **GitHub Releases** on [Digital-Atlas/bccohp-search](https://github.com/Digital-Atlas/bccohp-search), the same way as da-clinic-suite. Install the release zip on a site once by hand. After that, updates appear under **Plugins** like any other plugin, with auto-updates if you turn them on.
+
+While the repo is private, each site needs a read-only GitHub token in wp-config.php:
+
+```php
+define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );
+```
+
+Create it at GitHub → Settings → Developer settings → Fine-grained tokens: resource owner **Digital-Atlas**, only the **bccohp-search** repository, permission **Contents: Read-only**. If the repo is made public, the token isn't needed. To stop a site checking for updates: `define( 'BCCOHP_DISABLE_UPDATES', true );`
+
+**To release a new version:**
+1. Make the change and test it on the Local site.
+2. Bump the version in **both** places in `bccohp-search.php`: the `Version:` header and `BCCOHP_SEARCH_VERSION`.
+3. Add an entry to `changelog.md`.
+4. Commit, then tag and push:
+   ```
+   git commit -am "v1.2.1: short description"
+   git tag v1.2.1
+   git push && git push --tags
+   ```
+5. The **Release** GitHub Action checks that the tag matches the version, lints the PHP, builds `bccohp-search.zip` and publishes the release. Sites see the update within about 12 hours, or right away with **Check for updates** on the Plugins screen.
+
+To build the zip by hand: `bin/build.sh` (writes `dist/bccohp-search.zip`).

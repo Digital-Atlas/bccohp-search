@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name:       BCCOHP Site Search (Typesense)
+ * Plugin URI:        https://github.com/Digital-Atlas/bccohp-search
  * Description:       Indexes Pages, News posts, Public Notifications and PDFs into a self-hosted Typesense server and provides the site search page. Replaces SearchWP and FacetWP.
- * Version:           1.1.3
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Leap Creative Group
@@ -22,11 +23,12 @@
  *   define( 'BCCOHP_TS_SEARCH_KEY', '...' );        // otherwise a search-only key is created automatically
  *   define( 'BCCOHP_TS_COLLECTION', 'bccohp_content' );
  *   define( 'BCCOHP_PDFTOTEXT', '/opt/homebrew/bin/pdftotext' );
+ *   define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );  // updates from GitHub while the repo is private (see includes/updater.php)
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BCCOHP_SEARCH_VERSION', '1.1.3' );
+define( 'BCCOHP_SEARCH_VERSION', '1.2.0' );
 define( 'BCCOHP_SEARCH_FILE', __FILE__ );
 define( 'BCCOHP_SEARCH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BCCOHP_SEARCH_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +40,7 @@ require_once BCCOHP_SEARCH_DIR . 'includes/class-sync.php';
 require_once BCCOHP_SEARCH_DIR . 'includes/class-tuning.php';
 require_once BCCOHP_SEARCH_DIR . 'includes/class-admin.php';
 require_once BCCOHP_SEARCH_DIR . 'includes/class-frontend.php';
+require_once BCCOHP_SEARCH_DIR . 'includes/updater.php';
 
 /**
  * Read a configuration value from wp-config constants, with defaults.
