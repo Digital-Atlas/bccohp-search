@@ -23,7 +23,7 @@
  *   define( 'BCCOHP_TS_SEARCH_KEY', '...' );        // otherwise a search-only key is created automatically
  *   define( 'BCCOHP_TS_COLLECTION', 'bccohp_content' );
  *   define( 'BCCOHP_PDFTOTEXT', '/opt/homebrew/bin/pdftotext' );
- *   define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );  // updates from GitHub while the repo is private (see includes/updater.php)
+ *   define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );  // only if the GitHub repo is made private (see includes/updater.php)
  */
 
 defined( 'ABSPATH' ) || exit;

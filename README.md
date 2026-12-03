@@ -155,13 +155,7 @@ wp bccohp-search new-search-key
 
 Sites update from **GitHub Releases** on [Digital-Atlas/bccohp-search](https://github.com/Digital-Atlas/bccohp-search), the same way as da-clinic-suite. Install the release zip on a site once by hand. After that, updates appear under **Plugins** like any other plugin, with auto-updates if you turn them on.
 
-While the repo is private, each site needs a read-only GitHub token in wp-config.php:
-
-```php
-define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );
-```
-
-Create it at GitHub → Settings → Developer settings → Fine-grained tokens: resource owner **Digital-Atlas**, only the **bccohp-search** repository, permission **Contents: Read-only**. If the repo is made public, the token isn't needed. To stop a site checking for updates: `define( 'BCCOHP_DISABLE_UPDATES', true );`
+The repo is public, so sites need no token. If it's ever made private again, each site needs a read-only GitHub token in wp-config.php (`define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );`, fine-grained, only this repository, **Contents: Read-only**). To stop a site checking for updates: `define( 'BCCOHP_DISABLE_UPDATES', true );`
 
 **To release a new version:**
 1. Make the change and test it on the Local site.

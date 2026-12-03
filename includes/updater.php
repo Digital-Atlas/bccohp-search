@@ -8,7 +8,7 @@
  *
  * Optional, in wp-config.php:
  *   define( 'BCCOHP_UPDATE_REPO', 'https://github.com/owner/repo/' );  // a different repo
- *   define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );                   // needed while the repo is private
+ *   define( 'BCCOHP_GITHUB_TOKEN', 'github_pat_…' );                   // only if the repo is private
  *   define( 'BCCOHP_DISABLE_UPDATES', true );                          // opt a site out
  */
 defined( 'ABSPATH' ) || exit;

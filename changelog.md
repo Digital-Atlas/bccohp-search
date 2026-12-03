@@ -6,7 +6,7 @@
 
 ### [v1.2.0] - Updates from GitHub Releases
 * Sites now see new versions under **Plugins** and can update in one click, like da-clinic-suite. Releases are built by a GitHub Action when a `v*` tag is pushed.
-* While the repo is private, add `BCCOHP_GITHUB_TOKEN` (read-only) to wp-config.php. `BCCOHP_DISABLE_UPDATES` opts a site out.
+* The repo is public, so no token is needed. `BCCOHP_DISABLE_UPDATES` opts a site out.
 * Plugin author is now Leap Creative Group.
 
 ### [v1.1.2] - Preview keeps the old header search for visitors
