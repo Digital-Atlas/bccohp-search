@@ -1,8 +1,14 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.2.0
+**Current Version:** 1.3.0
 
 ---
+
+### [v1.3.0] - Type labels, topic order, web pages first
+* **Type labels:** Page → Web page, News → News Article, PDF → PDF Document (filter: `bccohp_search_type_labels`).
+* **Topic filter** is alphabetical.
+* **Web pages first, PDFs last:** keyword results are grouped into relevance tiers (3 by default), and within each tier web pages come first, then news and public notifications, then PDFs. Pinned results and per-post priority still come first. Filters: `bccohp_search_type_ranks`, and `bccohp_search_relevance_buckets` (1 = type always wins).
+* **Needs a rebuild** (Tools → Site Search or `wp bccohp-search rebuild`). Until then the old labels and order stay.
 
 ### [v1.2.0] - Updates from GitHub Releases
 * Sites now see new versions under **Plugins** and can update in one click, like da-clinic-suite. Releases are built by a GitHub Action when a `v*` tag is pushed.

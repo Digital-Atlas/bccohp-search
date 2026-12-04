@@ -103,7 +103,7 @@
 		additionalSearchParameters: {
 			query_by: 'title,search_category,summary,content',
 			query_by_weights: '8,4,2,1',
-			sort_by: '_text_match:desc,priority:desc,date:desc',
+			sort_by: cfg.sortBy || '_text_match:desc,priority:desc,date:desc',
 			prioritize_exact_match: true,
 			exclude_fields: 'content',
 			highlight_fields: 'title,summary,content',
@@ -207,14 +207,14 @@
 		};
 	}
 
-	function facet(container, attribute, limit) {
+	function facet(container, attribute, limit, alphabetical) {
 		return w.panel({
 			hidden: function (o) { return !o.items || o.items.length === 0; }
 		})(w.refinementList)({
 			container: container,
 			attribute: attribute,
-			sortBy: ['count:desc', 'name:asc'],
-			transformItems: stableOrder(),
+			sortBy: alphabetical ? ['name:asc'] : ['count:desc', 'name:asc'],
+			transformItems: alphabetical ? undefined : stableOrder(),
 			limit: limit || 10,
 			showMore: true,
 			showMoreLimit: 30,
@@ -282,7 +282,7 @@
 				});
 			}
 		}),
-		facet('#bs-topic', 'search_category', 12),
+		facet('#bs-topic', 'search_category', 12, true),
 		facet('#bs-type', 'content_type', 6),
 		w.clearRefinements({
 			container: '#bs-clear',

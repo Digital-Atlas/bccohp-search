@@ -16,6 +16,7 @@ class BCCOHP_Search_Indexer {
 	const PDF_CHECK_META = '_bccohp_pdf_text_checked';
 	const EXCLUDE_META   = '_bccohp_search_exclude';
 	const PRIORITY_META  = '_bccohp_search_priority';
+	const SCHEMA_VERSION = 2;         // 2 adds type_rank; the front end only sorts on it once a rebuild has added it
 	const REBUILD_OPTION = 'bccohp_search_rebuild';
 
 	/** Post types indexed when published. PDFs are handled separately. */
@@ -28,13 +29,45 @@ class BCCOHP_Search_Indexer {
 		$labels = apply_filters(
 			'bccohp_search_type_labels',
 			array(
-				'page'                => 'Page',
-				'post'                => 'News',
+				'page'                => 'Web page',
+				'post'                => 'News Article',
 				'public_notification' => 'Public Notification',
-				'attachment'          => 'PDF',
+				'attachment'          => 'PDF Document',
 			)
 		);
 		return isset( $labels[ $post->post_type ] ) ? $labels[ $post->post_type ] : ucfirst( $post->post_type );
+	}
+
+	/**
+	 * How far up a kind of result sorts among equally relevant results: web pages first, then news and
+	 * public notifications, then PDFs. Filter: bccohp_search_type_ranks.
+	 */
+	public static function type_rank( $post ) {
+		$ranks = apply_filters(
+			'bccohp_search_type_ranks',
+			array(
+				'page'                => 3,
+				'post'                => 2,
+				'public_notification' => 2,
+				'pdf'                 => 1,
+			)
+		);
+		$key = self::is_pdf( $post ) ? 'pdf' : $post->post_type;
+		return isset( $ranks[ $key ] ) ? (int) $ranks[ $key ] : 2;
+	}
+
+	/**
+	 * Result order for keyword searches. Relevance is grouped into a few tiers, and within a tier web pages
+	 * come before news and notices, then PDFs. Filter bccohp_search_relevance_buckets: 1 = type always wins,
+	 * more buckets = relevance matters more. Pinned results and per-post priority still come first.
+	 */
+	public static function sort_by() {
+		$last = get_option( 'bccohp_search_last_rebuild' );
+		if ( ! is_array( $last ) || empty( $last['schema'] ) || (int) $last['schema'] < 2 ) {
+			return '_text_match:desc,priority:desc,date:desc'; // Index built before type_rank existed.
+		}
+		$buckets = max( 1, (int) apply_filters( 'bccohp_search_relevance_buckets', 3 ) );
+		return '_text_match(buckets: ' . $buckets . '):desc,priority:desc,type_rank:desc';
 	}
 
 	/** The alias the site reads and writes. */
@@ -142,6 +175,7 @@ class BCCOHP_Search_Indexer {
 				array( 'name' => 'action_taken', 'type' => 'string[]', 'facet' => true, 'optional' => true ),
 				array( 'name' => 'location', 'type' => 'string', 'optional' => true ),
 				array( 'name' => 'priority', 'type' => 'int32' ),
+				array( 'name' => 'type_rank', 'type' => 'int32', 'optional' => true ),
 			),
 		);
 	}
@@ -290,6 +324,7 @@ class BCCOHP_Search_Indexer {
 			'date'         => (int) get_post_time( 'U', true, $post ),
 			'date_label'   => get_the_date( 'F j, Y', $post ),
 			'priority'     => (int) get_post_meta( $post->ID, self::PRIORITY_META, true ),
+			'type_rank'    => self::type_rank( $post ),
 		);
 
 		$categories = self::term_names( $post->ID, self::TAXONOMY );
@@ -494,6 +529,7 @@ class BCCOHP_Search_Indexer {
 		self::ensure_search_key();
 
 		$state['finished'] = time();
+		$state['schema']   = self::SCHEMA_VERSION;
 		update_option( 'bccohp_search_last_rebuild', $state, false );
 		delete_option( self::REBUILD_OPTION );
 		delete_option( BCCOHP_Search_Sync::RETRY_OPTION );

@@ -130,6 +130,7 @@ class BCCOHP_Search_Frontend {
 			'searchUrl'  => $page ? get_permalink( $page ) : home_url( '/' ),
 			'searchParam' => $page ? 'q' : 's',
 			'popular'    => BCCOHP_Search_Tuning::popular(),
+			'sortBy'     => BCCOHP_Search_Indexer::sort_by(),
 		);
 	}
 

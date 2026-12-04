@@ -149,7 +149,16 @@ wp bccohp-search new-search-key
 `bccohp_search_post_types`, `bccohp_search_is_indexable`, `bccohp_search_document`,
 `bccohp_search_excluded_ids`, `bccohp_search_synonyms`, `bccohp_search_type_labels`,
 `bccohp_search_page_id`, `bccohp_search_redirect_core_search`, `bccohp_search_autocomplete`,
-`bccohp_search_show_profession_filter`.
+`bccohp_search_show_profession_filter`, `bccohp_search_type_ranks`, `bccohp_search_relevance_buckets`,
+`bccohp_search_open_links`, `bccohp_search_shortcut`.
+
+## Result order
+
+Keyword results are grouped into relevance tiers (3 by default). Within a tier, web pages come first, then news
+articles and public notifications, then PDF documents. Pinned results and a post's search priority still come
+first. To make the type always win, regardless of relevance:
+`add_filter( 'bccohp_search_relevance_buckets', fn() => 1 );` Higher numbers make relevance count for more.
+The order takes effect after the next rebuild.
 
 ## Updates and releases
 

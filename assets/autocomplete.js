@@ -72,7 +72,7 @@
 				query_by: 'title,search_category,summary,content',
 				query_by_weights: '8,4,2,1',
 				prioritize_exact_match: true,
-				sort_by: '_text_match:desc,priority:desc,date:desc',
+				sort_by: cfg.sortBy || '_text_match:desc,priority:desc,date:desc',
 				per_page: LIMIT,
 				exclude_fields: 'content',
 				highlight_fields: 'title,summary,content',
