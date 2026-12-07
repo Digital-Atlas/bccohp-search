@@ -70,7 +70,7 @@ Import from SearchWP, check popular searches → test with staff in Preview → 
 | Content | Rule |
 |---|---|
 | Pages, Posts, Public Notifications | Published, not password-protected, not set to noindex in Yoast |
-| PDFs | Every PDF in the Media Library |
+| PDFs | PDFs in the Media Library with at least one **Search Category**. Untagged PDFs are left out (turn off with `add_filter( 'bccohp_search_require_pdf_category', '__return_false' );`) |
 | Anything | Skipped if "Hide from site search" is ticked in its **Search** box |
 
 Fields: title, summary, body/PDF text (first 60,000 characters), Search Categories, post categories (News),

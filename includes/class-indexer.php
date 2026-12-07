@@ -83,6 +83,12 @@ class BCCOHP_Search_Indexer {
 		return $post && 'attachment' === $post->post_type && 'application/pdf' === $post->post_mime_type;
 	}
 
+	/** Whether a post has at least one Search Category term. */
+	public static function has_search_category( $post_id ) {
+		$terms = wp_get_object_terms( (int) $post_id, self::TAXONOMY, array( 'fields' => 'ids' ) );
+		return ! is_wp_error( $terms ) && ! empty( $terms );
+	}
+
 	/**
 	 * Whether a post belongs in the index right now.
 	 *
@@ -95,7 +101,9 @@ class BCCOHP_Search_Indexer {
 		}
 
 		if ( self::is_pdf( $post ) ) {
-			$ok = 'inherit' === $post->post_status || 'publish' === $post->post_status;
+			// Only PDFs tagged with at least one Search Category; untagged files stay out of search.
+			$ok = ( 'inherit' === $post->post_status || 'publish' === $post->post_status )
+				&& ( ! apply_filters( 'bccohp_search_require_pdf_category', true ) || self::has_search_category( $post->ID ) );
 		} else {
 			$ok = in_array( $post->post_type, self::post_types(), true )
 				&& 'publish' === $post->post_status
@@ -137,6 +145,9 @@ class BCCOHP_Search_Indexer {
 				'post_type'        => 'attachment',
 				'post_status'      => 'inherit',
 				'post_mime_type'   => 'application/pdf',
+				'tax_query'        => apply_filters( 'bccohp_search_require_pdf_category', true )
+					? array( array( 'taxonomy' => self::TAXONOMY, 'operator' => 'EXISTS' ) )
+					: array(),
 				'posts_per_page'   => -1,
 				'fields'           => 'ids',
 				'orderby'          => 'ID',

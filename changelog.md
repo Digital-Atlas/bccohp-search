@@ -1,8 +1,12 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.3.0
+**Current Version:** 1.3.1
 
 ---
+
+### [v1.3.1] - Only tagged PDFs
+* PDFs are indexed only when they have at least one Search Category. Untagged PDFs are left out, and removed from search when their last category is removed. Turn off with the `bccohp_search_require_pdf_category` filter.
+* **Needs a rebuild** to remove untagged PDFs that are already in the index.
 
 ### [v1.3.0] - Type labels, topic order, web pages first
 * **Type labels:** Page → Web page, News → News Article, PDF → PDF Document (filter: `bccohp_search_type_labels`).
