@@ -1,8 +1,11 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.3.2
+**Current Version:** 1.3.3
 
 ---
+
+### [v1.3.3] - Web pages always before PDFs
+* Every web page result (pages, news, public notifications) now comes before any PDF, however well the PDF matches. PDFs are often embedded in pages and aren't meant to be read on their own. Inside each group, title matches still come first. Filter `bccohp_search_pdfs_last` (return false) restores mixed ranking.
 
 ### [v1.3.2] - Title matches first
 * Results whose title is exactly the search come first, then titles containing all the search words, then everything else. Within each group, relevance tiers and web pages > news and notices > PDFs still apply. Fixes "duty to report" showing the "Duty to report" page second.

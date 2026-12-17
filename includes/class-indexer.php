@@ -59,21 +59,30 @@ class BCCOHP_Search_Indexer {
 	/**
 	 * Result order for keyword searches, as a template: the browser puts the cleaned search words in place
 	 * of {q}. Typesense allows 3 sort fields:
-	 *  1. Title match: titles that are exactly the search, then titles containing all its words.
+	 *  1. Groups: every web page (pages, news, public notifications) before any PDF. Inside each,
+	 *     titles that are exactly the search, then titles containing all its words, then the rest.
 	 *  2. Relevance, grouped into a few tiers (filter bccohp_search_relevance_buckets).
-	 *  3. Rank: the post's search priority, then web pages > news and notices > PDFs.
-	 * Pinned results still come first. sort_by_plain() is the same without step 1, for searches with no
-	 * usable words.
+	 *  3. Rank: the post's search priority, then pages > news and notices > PDFs.
+	 * Pinned results still come first. Filter bccohp_search_pdfs_last (default true): false lets a strong
+	 * PDF match rank among web pages again. sort_by_plain() is used when a search has no usable words.
 	 */
 	public static function sort_by() {
 		if ( ! self::has_rank() ) {
 			return '_text_match:desc,priority:desc,date:desc'; // Index built before type_rank existed.
 		}
-		return '_eval([(title:=`{q}`):2,(title:`{q}`):1]):desc,' . self::relevance() . ',type_rank:desc';
+		if ( apply_filters( 'bccohp_search_pdfs_last', true ) ) {
+			$groups = '_eval([(post_type:!=pdf && title:=`{q}`):5,(post_type:!=pdf && title:`{q}`):4,(post_type:!=pdf):3,(title:=`{q}`):2,(title:`{q}`):1]):desc';
+		} else {
+			$groups = '_eval([(title:=`{q}`):2,(title:`{q}`):1]):desc';
+		}
+		return $groups . ',' . self::relevance() . ',type_rank:desc';
 	}
 
 	public static function sort_by_plain() {
-		return self::has_rank() ? self::relevance() . ',type_rank:desc' : '_text_match:desc,priority:desc,date:desc';
+		if ( ! self::has_rank() ) {
+			return '_text_match:desc,priority:desc,date:desc';
+		}
+		return ( apply_filters( 'bccohp_search_pdfs_last', true ) ? '_eval(post_type:!=pdf):desc,' : '' ) . self::relevance() . ',type_rank:desc';
 	}
 
 	private static function has_rank() {

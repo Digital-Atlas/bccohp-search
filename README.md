@@ -155,7 +155,9 @@ wp bccohp-search new-search-key
 ## Result order
 
 For a keyword search, results are ordered by:
-1. **Title match:** titles that are exactly the search first, then titles containing all the search words.
+1. **Web pages before PDFs:** every page, news article and public notification comes before any PDF document
+   (filter `bccohp_search_pdfs_last`). Inside each group, titles that are exactly the search come first, then
+   titles containing all the search words.
 2. **Relevance,** grouped into tiers (3 by default; filter `bccohp_search_relevance_buckets`).
 3. **Rank:** the post's search priority, then web pages > news articles and public notifications > PDF documents (filter `bccohp_search_type_ranks`).
 
