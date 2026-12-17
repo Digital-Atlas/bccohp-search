@@ -131,6 +131,7 @@ class BCCOHP_Search_Frontend {
 			'searchParam' => $page ? 'q' : 's',
 			'popular'    => BCCOHP_Search_Tuning::popular(),
 			'sortBy'     => BCCOHP_Search_Indexer::sort_by(),
+			'sortByPlain' => BCCOHP_Search_Indexer::sort_by_plain(),
 		);
 	}
 

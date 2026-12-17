@@ -1,8 +1,12 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.3.1
+**Current Version:** 1.3.2
 
 ---
+
+### [v1.3.2] - Title matches first
+* Results whose title is exactly the search come first, then titles containing all the search words, then everything else. Within each group, relevance tiers and web pages > news and notices > PDFs still apply. Fixes "duty to report" showing the "Duty to report" page second.
+* Search priority is folded into the `type_rank` sort field (Typesense allows only 3 sort fields). No rebuild needed for the title fix; priority changes apply from the next rebuild.
 
 ### [v1.3.1] - Only tagged PDFs
 * PDFs are indexed only when they have at least one Search Category. Untagged PDFs are left out, and removed from search when their last category is removed. Turn off with the `bccohp_search_require_pdf_category` filter.

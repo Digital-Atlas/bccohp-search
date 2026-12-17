@@ -57,17 +57,33 @@ class BCCOHP_Search_Indexer {
 	}
 
 	/**
-	 * Result order for keyword searches. Relevance is grouped into a few tiers, and within a tier web pages
-	 * come before news and notices, then PDFs. Filter bccohp_search_relevance_buckets: 1 = type always wins,
-	 * more buckets = relevance matters more. Pinned results and per-post priority still come first.
+	 * Result order for keyword searches, as a template: the browser puts the cleaned search words in place
+	 * of {q}. Typesense allows 3 sort fields:
+	 *  1. Title match: titles that are exactly the search, then titles containing all its words.
+	 *  2. Relevance, grouped into a few tiers (filter bccohp_search_relevance_buckets).
+	 *  3. Rank: the post's search priority, then web pages > news and notices > PDFs.
+	 * Pinned results still come first. sort_by_plain() is the same without step 1, for searches with no
+	 * usable words.
 	 */
 	public static function sort_by() {
-		$last = get_option( 'bccohp_search_last_rebuild' );
-		if ( ! is_array( $last ) || empty( $last['schema'] ) || (int) $last['schema'] < 2 ) {
+		if ( ! self::has_rank() ) {
 			return '_text_match:desc,priority:desc,date:desc'; // Index built before type_rank existed.
 		}
+		return '_eval([(title:=`{q}`):2,(title:`{q}`):1]):desc,' . self::relevance() . ',type_rank:desc';
+	}
+
+	public static function sort_by_plain() {
+		return self::has_rank() ? self::relevance() . ',type_rank:desc' : '_text_match:desc,priority:desc,date:desc';
+	}
+
+	private static function has_rank() {
+		$last = get_option( 'bccohp_search_last_rebuild' );
+		return is_array( $last ) && ! empty( $last['schema'] ) && (int) $last['schema'] >= 2;
+	}
+
+	private static function relevance() {
 		$buckets = max( 1, (int) apply_filters( 'bccohp_search_relevance_buckets', 3 ) );
-		return '_text_match(buckets: ' . $buckets . '):desc,priority:desc,type_rank:desc';
+		return '_text_match(buckets: ' . $buckets . '):desc';
 	}
 
 	/** The alias the site reads and writes. */
@@ -335,7 +351,8 @@ class BCCOHP_Search_Indexer {
 			'date'         => (int) get_post_time( 'U', true, $post ),
 			'date_label'   => get_the_date( 'F j, Y', $post ),
 			'priority'     => (int) get_post_meta( $post->ID, self::PRIORITY_META, true ),
-			'type_rank'    => self::type_rank( $post ),
+			// Sort rank: search priority (multiples of 10) first, then the kind of result (1–3).
+			'type_rank'    => self::type_rank( $post ) + (int) get_post_meta( $post->ID, self::PRIORITY_META, true ),
 		);
 
 		$categories = self::term_names( $post->ID, self::TAXONOMY );

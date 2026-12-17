@@ -62,6 +62,15 @@
 		arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
 	};
 
+	// Sort order for a keyword search: cfg.sortBy has {q} where the search words go (see sort_by() in
+	// class-indexer.php). Characters with a meaning in Typesense filters are taken out first.
+	function sortFor(q) {
+		var words = String(q || '').replace(/[`()\[\]{}&|!:=<>,\/\\"*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+		var tpl = cfg.sortBy || '_text_match:desc,priority:desc,date:desc';
+		if (tpl.indexOf('{q}') === -1) { return tpl; }
+		return words ? tpl.split('{q}').join(words) : (cfg.sortByPlain || '_text_match:desc');
+	}
+
 	var cache = {};
 	function fetchHits(q) {
 		if (cache[q]) { return cache[q]; }
@@ -72,7 +81,7 @@
 				query_by: 'title,search_category,summary,content',
 				query_by_weights: '8,4,2,1',
 				prioritize_exact_match: true,
-				sort_by: cfg.sortBy || '_text_match:desc,priority:desc,date:desc',
+				sort_by: sortFor(q),
 				per_page: LIMIT,
 				exclude_fields: 'content',
 				highlight_fields: 'title,summary,content',
