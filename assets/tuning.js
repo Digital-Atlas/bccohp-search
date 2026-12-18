@@ -41,8 +41,10 @@
 	function picker(list, label) {
 		var id = 'bst-pick-' + (++uid);
 		return '<div class="bst-picker"><label class="screen-reader-text" for="' + id + '">' + esc(label) + '</label>' +
-			'<input type="search" id="' + id + '" class="regular-text bst-pick-input" data-list="' + list + '" placeholder="' + esc(label) + ' — type a title, ID or page address" autocomplete="off">' +
-			'<ul class="bst-pick-results" hidden></ul></div>';
+			'<input type="search" id="' + id + '" class="regular-text bst-pick-input" data-list="' + list + '" placeholder="Paste the page address or ID" autocomplete="off" aria-describedby="' + id + '-help">' +
+			'<ul class="bst-pick-results" hidden></ul>' +
+			'<p class="description bst-pick-help" id="' + id + '-help">Paste the page’s address (for example https://oralhealthbc.ca/about/) or its ID (the number after post= in the address of its edit screen). ' +
+			'Searching by title may not be reliable: a page’s title in WordPress can differ from the heading shown on the page.</p></div>';
 	}
 
 	/* ---------- pinned searches ---------- */

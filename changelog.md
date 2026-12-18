@@ -1,8 +1,11 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.4.1
+**Current Version:** 1.4.2
 
 ---
+
+### [v1.4.2] - Pinning help
+* The pin and hide pickers say "Paste the page address or ID", with a note that searching by title may not be reliable.
 
 ### [v1.4.1] - Easier pinning
 * The pinned-results picker finds a page by its address (paste the URL) as well as by title or ID.
