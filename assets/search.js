@@ -64,6 +64,14 @@
 		return { pdf: 'pdf', post: 'news', page: 'page', public_notification: 'notice' }[hit.post_type] || 'page';
 	}
 
+	// The address shown under a result's title, without https:// and the trailing slash.
+	function prettyUrl(u) {
+		try {
+			var x = new URL(u);
+			return decodeURIComponent((x.host + x.pathname).replace(/\/$/, ''));
+		} catch (e) { return ''; }
+	}
+
 	function renderHit(hit) {
 		var isPdf = hit.post_type === 'pdf';
 		var title = highlight(hit, 'title', 'value');
@@ -83,7 +91,9 @@
 			'<h3 class="bs-hit-title"><a href="' + esc(safeUrl(hit.url)) + '"' + (isPdf ? ' target="_blank" rel="noopener"' : '') + '>' +
 				(title ? marked(title) : esc(hit.title)) +
 				(isPdf ? '<span class="bs-visually-hidden"> (PDF, opens in a new tab)</span>' : '') +
+				'<span class="bs-hit-arrow" aria-hidden="true">→</span>' +
 			'</a></h3>' +
+			(prettyUrl(hit.url) ? '<p class="bs-hit-url">' + esc(prettyUrl(hit.url)) + '</p>' : '') +
 			(snippet ? '<p class="bs-hit-snippet">' + snippet + '</p>' : '') +
 			'<div class="bs-hit-foot">' +
 				(meta.length ? '<p class="bs-hit-meta">' + meta.join('<span aria-hidden="true"> · </span>') + '</p>' : '') +
@@ -175,11 +185,24 @@
 
 	// Sort order for a keyword search: cfg.sortBy has {q} where the search words go (see sort_by() in
 	// class-indexer.php). Characters with a meaning in Typesense filters are taken out first.
+	function cleanWords(q) {
+		return String(q || '').replace(/[`()\[\]{}&|!:=<>,\/\\"*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+	}
+
 	function sortFor(q) {
-		var words = String(q || '').replace(/[`()\[\]{}&|!:=<>,\/\\"*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+		var words = cleanWords(q);
 		var tpl = cfg.sortBy || '_text_match:desc,priority:desc,date:desc';
 		if (tpl.indexOf('{q}') === -1) { return tpl; }
 		return words ? tpl.split('{q}').join(words) : (cfg.sortByPlain || '_text_match:desc');
+	}
+
+	// Newest/Oldest with a search term: items whose title, then summary, contains the words come first, each
+	// group in date order; then everything else that matches, in date order. So recent pages that only mention
+	// the words in passing don't crowd out the ones about them.
+	function dateSortFor(q, dir) {
+		var words = cleanWords(q);
+		if (!words || (cfg.sortBy || '').indexOf('{q}') === -1) { return 'date:' + dir; }
+		return '_eval([(title:`' + words + '`):2,(summary:`' + words + '`):1]):desc,date:' + dir;
 	}
 
 	// With no search term, "best match" has nothing to rank by, so list newest first instead. With one,
@@ -189,6 +212,9 @@
 		search: function (requests) {
 			return baseClient.search(requests.map(function (r) {
 				var q = r.params && r.params.query;
+				if (q && (r.indexName === SORTS.newest || r.indexName === SORTS.oldest)) {
+					return Object.assign({}, r, { indexName: C + '/sort/' + dateSortFor(q, r.indexName === SORTS.newest ? 'desc' : 'asc') });
+				}
 				if (r.indexName !== C) { return r; }
 				return Object.assign({}, r, { indexName: q ? C + '/sort/' + sortFor(q) : SORTS.newest });
 			}));
@@ -294,10 +320,10 @@
 			}
 		}),
 		facet('#bs-topic', 'search_category', 12, true),
-		facet('#bs-type', 'content_type', 6),
+		facet('#bs-type', 'content_type', 6, true),
 		w.clearRefinements({
 			container: '#bs-clear',
-			templates: { resetLabel: function () { return 'Clear all filters'; } }
+			templates: { resetLabel: function () { return 'Clear all'; } }
 		}),
 		w.currentRefinements({
 			container: '#bs-current',

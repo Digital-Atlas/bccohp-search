@@ -16,7 +16,7 @@ class BCCOHP_Search_Indexer {
 	const PDF_CHECK_META = '_bccohp_pdf_text_checked';
 	const EXCLUDE_META   = '_bccohp_search_exclude';
 	const PRIORITY_META  = '_bccohp_search_priority';
-	const SCHEMA_VERSION = 2;         // 2 adds type_rank; the front end only sorts on it once a rebuild has added it
+	const SCHEMA_VERSION = 3;         // 2 adds type_rank (the front end sorts on it once a rebuild has added it); 3 adds stemming
 	const REBUILD_OPTION = 'bccohp_search_rebuild';
 
 	/** Post types indexed when published. PDFs are handled separately. */
@@ -190,6 +190,8 @@ class BCCOHP_Search_Indexer {
 
 	/** Collection schema. */
 	public static function schema( $name ) {
+		// Stemming matches word forms: contact/contacts, standard/standards, dentist/dentists.
+		$stem = (bool) apply_filters( 'bccohp_search_stemming', true );
 		return array(
 			'name'                  => $name,
 			'default_sorting_field' => 'date',
@@ -198,9 +200,9 @@ class BCCOHP_Search_Indexer {
 				array( 'name' => 'post_id', 'type' => 'int32' ),
 				array( 'name' => 'post_type', 'type' => 'string', 'facet' => true ),
 				array( 'name' => 'content_type', 'type' => 'string', 'facet' => true ),
-				array( 'name' => 'title', 'type' => 'string' ),
-				array( 'name' => 'summary', 'type' => 'string', 'optional' => true ),
-				array( 'name' => 'content', 'type' => 'string', 'optional' => true ),
+				array( 'name' => 'title', 'type' => 'string', 'stem' => $stem ),
+				array( 'name' => 'summary', 'type' => 'string', 'optional' => true, 'stem' => $stem ),
+				array( 'name' => 'content', 'type' => 'string', 'optional' => true, 'stem' => $stem ),
 				array( 'name' => 'url', 'type' => 'string', 'index' => false, 'optional' => true ),
 				array( 'name' => 'date', 'type' => 'int64' ),
 				array( 'name' => 'date_label', 'type' => 'string', 'index' => false, 'optional' => true ),

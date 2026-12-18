@@ -262,6 +262,14 @@
 
 	var panel = null, opener = null;
 
+	// "Looking for an oral health professional? Search public registry" bar at the bottom of the panel.
+	function registryBar() {
+		var r = cfg.registry || {};
+		if (!r.url) { return ''; }
+		return '<p class="bccohp-sp-registry">' + esc(r.text || '') + ' <a href="' + esc(safeUrl(r.url)) + '">' +
+			esc(r.label || 'Search public registry') + '<span aria-hidden="true"> →</span></a></p>';
+	}
+
 	function buildPanel() {
 		var root = document.createElement('div');
 		root.className = 'bccohp-sp';
@@ -276,6 +284,7 @@
 					'<button type="button" class="bccohp-sp-close" data-close aria-label="Close search">' + ICONS.close + '</button>' +
 				'</form>' +
 				'<div class="bccohp-sp-results"><div class="bccohp-sp-list"></div></div>' +
+				registryBar() +
 				'<div class="bccohp-ac-visually-hidden" role="status" aria-live="polite"></div>' +
 			'</div>';
 		document.body.appendChild(root);

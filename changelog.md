@@ -1,8 +1,16 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.3.4
+**Current Version:** 1.4.0
 
 ---
+
+### [v1.4.0] - Client feedback round (Dec 18)
+* **Word forms match (stemming):** contact/contacts, standard/standards, dentist/dentists now find each other. **Needs a rebuild.**
+* **Newest/Oldest first with a search term:** items with the words in their title come first, then in their summary, each in date order, then everything else. Recent pages that only mention the words no longer crowd out the ones about them.
+* **Type filter A–Z.**
+* **Public Registry:** "Looking for an oral health professional? Search public registry" under the search box (replaces the 1.3.4 link beside it) and as a bar at the bottom of the search panel. Change with the `bccohp_search_registry` filter, or `registry_url` / `registry_text` / `registry_label` on `[bccohp_search]`.
+* **Restyle in BCCOHP colours:** filter options in a charcoal panel with a slate header and Clear all, larger results count, bolder result titles with an arrow and the page address under them, rounded sort menu.
+* **Fix:** stray "a. b. c." markers before topic labels (theme list styling).
 
 ### [v1.3.4] - Public Registry link
 * "Search Public Registry →" link beside the search box on the search page, to https://apps.oralhealthbc.ca/apps/public-register/. Below the box on phones. Change or hide it with the `[bccohp_search]` attributes `registry_url` and `registry_label` (`registry_url=""` hides it).

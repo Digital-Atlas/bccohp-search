@@ -132,6 +132,23 @@ class BCCOHP_Search_Frontend {
 			'popular'    => BCCOHP_Search_Tuning::popular(),
 			'sortBy'     => BCCOHP_Search_Indexer::sort_by(),
 			'sortByPlain' => BCCOHP_Search_Indexer::sort_by_plain(),
+			'registry'   => self::registry(),
+		);
+	}
+
+	/**
+	 * The "Looking for an oral health professional? Search public registry" pointer, shown under the search
+	 * page's search box and at the bottom of the search panel. Filter bccohp_search_registry; an empty url
+	 * hides it.
+	 */
+	public static function registry() {
+		return (array) apply_filters(
+			'bccohp_search_registry',
+			array(
+				'url'   => 'https://apps.oralhealthbc.ca/apps/public-register/',
+				'text'  => 'Looking for an oral health professional?',
+				'label' => 'Search public registry',
+			)
 		);
 	}
 
@@ -208,9 +225,11 @@ class BCCOHP_Search_Frontend {
 				'placeholder' => 'Search the site, PDFs and notices',
 				'intro'       => 'Type a keyword in the search box above to see results from across the site, including pages, news, PDFs and public notifications.',
 				'title'       => null, // Defaults to the page's title; title="" hides the heading.
-				// Link beside the search box to the separate Public Registry; registry_url="" hides it.
-				'registry_url'   => 'https://apps.oralhealthbc.ca/apps/public-register/',
-				'registry_label' => 'Search Public Registry',
+				// Pointer under the search box to the separate Public Registry; registry_url="" hides it.
+				// Defaults come from registry() (filter bccohp_search_registry).
+				'registry_url'   => null,
+				'registry_text'  => null,
+				'registry_label' => null,
 			),
 			$atts,
 			self::SHORTCODE
@@ -265,21 +284,33 @@ class BCCOHP_Search_Frontend {
 				<?php endif; ?>
 			</div>
 			<?php endif; ?>
-			<div class="bs-searchrow">
-				<div class="bs-searchbar" role="search">
-					<label class="bs-visually-hidden" for="bs-q">Search</label>
-					<div id="bs-searchbox"></div>
-				</div>
-				<?php if ( '' !== trim( (string) $atts['registry_url'] ) ) : ?>
-				<p class="bs-also">
-					<a href="<?php echo esc_url( $atts['registry_url'] ); ?>"><?php echo esc_html( $atts['registry_label'] ); ?><span class="bs-also-arrow" aria-hidden="true"> &rarr;</span></a>
-				</p>
-				<?php endif; ?>
+			<?php
+			$reg = self::registry();
+			foreach ( array( 'url', 'text', 'label' ) as $k ) {
+				if ( null !== $atts[ 'registry_' . $k ] ) {
+					$reg[ $k ] = (string) $atts[ 'registry_' . $k ];
+				}
+			}
+			?>
+			<div class="bs-searchbar" role="search">
+				<label class="bs-visually-hidden" for="bs-q">Search</label>
+				<div id="bs-searchbox"></div>
 			</div>
+			<?php if ( '' !== trim( (string) ( $reg['url'] ?? '' ) ) ) : ?>
+			<p class="bs-also">
+				<?php echo esc_html( $reg['text'] ?? '' ); ?>
+				<a href="<?php echo esc_url( $reg['url'] ); ?>"><?php echo esc_html( $reg['label'] ?? 'Search public registry' ); ?></a>
+			</p>
+			<?php endif; ?>
 			<div class="bs-layout">
 				<aside class="bs-filters" aria-label="Filter results">
 					<button type="button" class="bs-filters-toggle" aria-expanded="false" aria-controls="bs-filter-panel">Filters</button>
 					<div class="bs-filter-panel" id="bs-filter-panel">
+						<div class="bs-filter-head">
+							<h2 class="bs-filter-heading">Filter options</h2>
+							<div id="bs-clear"></div>
+						</div>
+						<div class="bs-filter-body">
 						<section class="bs-facet">
 							<h2 class="bs-facet-title" id="bs-topic-title">Topic</h2>
 							<div id="bs-topic" aria-labelledby="bs-topic-title"></div>
@@ -292,7 +323,7 @@ class BCCOHP_Search_Frontend {
 							<h2 class="bs-facet-title" id="bs-profession-title">Profession</h2>
 							<div id="bs-profession" aria-labelledby="bs-profession-title"></div>
 						</section>
-						<div id="bs-clear"></div>
+						</div>
 					</div>
 				</aside>
 				<div class="bs-results">
