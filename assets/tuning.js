@@ -41,7 +41,7 @@
 	function picker(list, label) {
 		var id = 'bst-pick-' + (++uid);
 		return '<div class="bst-picker"><label class="screen-reader-text" for="' + id + '">' + esc(label) + '</label>' +
-			'<input type="search" id="' + id + '" class="regular-text bst-pick-input" data-list="' + list + '" placeholder="' + esc(label) + ' — type a title or ID" autocomplete="off">' +
+			'<input type="search" id="' + id + '" class="regular-text bst-pick-input" data-list="' + list + '" placeholder="' + esc(label) + ' — type a title, ID or page address" autocomplete="off">' +
 			'<ul class="bst-pick-results" hidden></ul></div>';
 	}
 

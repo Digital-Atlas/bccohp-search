@@ -1,8 +1,12 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.4.0
+**Current Version:** 1.4.1
 
 ---
+
+### [v1.4.1] - Easier pinning
+* The pinned-results picker finds a page by its address (paste the URL) as well as by title or ID.
+* Its title search lists pages, news and notices before PDFs, so a page isn't crowded out by PDFs with similar names, and is no longer affected by other search plugins.
 
 ### [v1.4.0] - Client feedback round (Dec 18)
 * **Word forms match (stemming):** contact/contacts, standard/standards, dentist/dentists now find each other. **Needs a rebuild.**

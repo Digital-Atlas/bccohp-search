@@ -376,29 +376,42 @@ class BCCOHP_Search_Admin {
 		}
 		$q   = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 		$out = array();
+		$ids = array();
+		// A post ID, or a page or PDF address pasted from the site, finds that item directly.
 		if ( ctype_digit( $q ) && get_post( (int) $q ) ) {
-			$out[] = self::item_summary( (int) $q );
-		}
-		if ( strlen( $q ) >= 2 ) {
-			$found = get_posts(
-				array(
-					'post_type'      => array_merge( BCCOHP_Search_Indexer::post_types(), array( 'attachment' ) ),
-					'post_status'    => array( 'publish', 'inherit' ),
-					's'              => $q,
-					'posts_per_page' => 15,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-				)
-			);
-			foreach ( $found as $id ) {
-				$post = get_post( $id );
-				if ( 'attachment' === $post->post_type && ! BCCOHP_Search_Indexer::is_pdf( $post ) ) {
-					continue;
-				}
-				$out[] = self::item_summary( $id );
+			$ids[] = (int) $q;
+		} elseif ( preg_match( '#^https?://#i', $q ) ) {
+			$id = url_to_postid( $q );
+			if ( ! $id ) {
+				$id = attachment_url_to_postid( $q );
+			}
+			if ( $id ) {
+				$ids[] = (int) $id;
 			}
 		}
-		wp_send_json_success( array_values( array_slice( $out, 0, 15 ) ) );
+		if ( ! $ids && strlen( $q ) >= 2 ) {
+			// Pages, news and notices first, then PDFs, so a page isn't crowded out by PDFs with similar names.
+			// suppress_filters keeps other search plugins (SearchWP) out of this lookup.
+			$base = array(
+				'post_status'      => array( 'publish', 'inherit' ),
+				's'                => $q,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+			);
+			$ids = array_merge(
+				get_posts( $base + array( 'post_type' => BCCOHP_Search_Indexer::post_types(), 'posts_per_page' => 15 ) ),
+				get_posts( $base + array( 'post_type' => 'attachment', 'post_mime_type' => 'application/pdf', 'posts_per_page' => 10 ) )
+			);
+		}
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
+			if ( ! $post || ( 'attachment' === $post->post_type && ! BCCOHP_Search_Indexer::is_pdf( $post ) ) ) {
+				continue;
+			}
+			$out[] = self::item_summary( $id );
+		}
+		wp_send_json_success( array_values( array_slice( $out, 0, 25 ) ) );
 	}
 
 	public static function save_tuning() {
