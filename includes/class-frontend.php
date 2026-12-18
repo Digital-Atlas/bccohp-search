@@ -208,6 +208,9 @@ class BCCOHP_Search_Frontend {
 				'placeholder' => 'Search the site, PDFs and notices',
 				'intro'       => 'Type a keyword in the search box above to see results from across the site, including pages, news, PDFs and public notifications.',
 				'title'       => null, // Defaults to the page's title; title="" hides the heading.
+				// Link beside the search box to the separate Public Registry; registry_url="" hides it.
+				'registry_url'   => 'https://apps.oralhealthbc.ca/apps/public-register/',
+				'registry_label' => 'Search Public Registry',
 			),
 			$atts,
 			self::SHORTCODE
@@ -262,9 +265,16 @@ class BCCOHP_Search_Frontend {
 				<?php endif; ?>
 			</div>
 			<?php endif; ?>
-			<div class="bs-searchbar" role="search">
-				<label class="bs-visually-hidden" for="bs-q">Search</label>
-				<div id="bs-searchbox"></div>
+			<div class="bs-searchrow">
+				<div class="bs-searchbar" role="search">
+					<label class="bs-visually-hidden" for="bs-q">Search</label>
+					<div id="bs-searchbox"></div>
+				</div>
+				<?php if ( '' !== trim( (string) $atts['registry_url'] ) ) : ?>
+				<p class="bs-also">
+					<a href="<?php echo esc_url( $atts['registry_url'] ); ?>"><?php echo esc_html( $atts['registry_label'] ); ?><span class="bs-also-arrow" aria-hidden="true"> &rarr;</span></a>
+				</p>
+				<?php endif; ?>
 			</div>
 			<div class="bs-layout">
 				<aside class="bs-filters" aria-label="Filter results">

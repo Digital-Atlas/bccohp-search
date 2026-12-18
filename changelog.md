@@ -1,8 +1,11 @@
 # BCCOHP Site Search — Changelog
 
-**Current Version:** 1.3.3
+**Current Version:** 1.3.4
 
 ---
+
+### [v1.3.4] - Public Registry link
+* "Search Public Registry →" link beside the search box on the search page, to https://apps.oralhealthbc.ca/apps/public-register/. Below the box on phones. Change or hide it with the `[bccohp_search]` attributes `registry_url` and `registry_label` (`registry_url=""` hides it).
 
 ### [v1.3.3] - Web pages always before PDFs
 * Every web page result (pages, news, public notifications) now comes before any PDF, however well the PDF matches. PDFs are often embedded in pages and aren't meant to be read on their own. Inside each group, title matches still come first. Filter `bccohp_search_pdfs_last` (return false) restores mixed ranking.

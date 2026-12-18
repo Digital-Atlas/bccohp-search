@@ -48,7 +48,11 @@ body.bccohp-search-page .page-header { display: none; }
 }
 
 /* Search box */
-.bs-searchbar { margin-bottom: 24px; }
+.bs-searchrow { display: flex; align-items: center; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 24px; }
+.bs-searchbar { flex: 1 1 520px; min-width: 0; }
+#bccohp-search .bs-also { flex: 0 0 auto; margin: 0; font-size: 16px; font-weight: 700; }
+#bccohp-search .bs-also a { color: var(--bs-link); text-decoration: none; }
+#bccohp-search .bs-also a:hover, #bccohp-search .bs-also a:focus-visible { text-decoration: underline; }
 #bccohp-search .ais-SearchBox-form { position: relative; display: flex; align-items: center; }
 #bccohp-search .ais-SearchBox-input {
 	width: 100%; font: inherit; font-size: 18px; color: var(--bs-ink);
